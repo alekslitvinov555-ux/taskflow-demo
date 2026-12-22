@@ -9,9 +9,11 @@ import TaskCounter from '../components/TaskCounter.vue'
 import TaskListControls from '../components/TaskListControls.vue'
 import { useTasksStore } from '../store/tasks.js'
 import { useProjectsStore } from '../store/projects.js'
+import { persistenceState, retrySave } from '../services/persistence.js'
 import '../css/task-components.css'
 import '../css/task-form.css'
 import '../css/task-list.css'
+import '../css/persistence.css'
 
 const taskStore = useTasksStore()
 const projectStore = useProjectsStore()
@@ -39,6 +41,12 @@ const editingTask = computed(() => (
 const currentProject = computed(() => (
   projectStats.value.find((project) => project.id === selectedProject.value) ?? null
 ))
+const saveMessage = computed(() => {
+  if (persistenceState.status === 'loading') return 'Завантаження локальних даних…'
+  if (persistenceState.status === 'saving') return 'Збереження змін у IndexedDB…'
+  if (persistenceState.status === 'saved') return 'Усі зміни збережено в цьому браузері.'
+  return persistenceState.error || 'Помилка локального збереження.'
+})
 
 function createProject() {
   const project = projectStore.addProject(newProjectTitle.value)
@@ -143,6 +151,17 @@ function confirmMoveProject() {
         <h1>Керування завданнями й проєктами</h1>
         <button type="button" class="tf4-new-task" @click="createTask">
           + Додати завдання
+        </button>
+      </section>
+
+      <section class="tf7-persistence"
+        :class="`tf7-persistence--${persistenceState.status}`"
+        role="status" aria-live="polite">
+        <strong>Локальне збереження</strong>
+        <span>{{ saveMessage }}</span>
+        <button v-if="persistenceState.canRetry" type="button"
+          class="tf3-action" @click="retrySave">
+          Повторити збереження
         </button>
       </section>
 
