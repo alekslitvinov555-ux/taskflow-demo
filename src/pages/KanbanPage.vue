@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { discard, enqueue, readBoard } from '../services/boardDb.js'
 import { session } from '../services/secureApi.js'
+import { isStatusConflict } from '../services/statusConflict.js'
 import { syncBoard } from '../services/syncBoard.js'
 import '../css/secure.css'
 
@@ -20,13 +21,14 @@ const online = ref(navigator.onLine)
 const syncing = ref(false)
 const error = ref('')
 
+const conflictCount = computed(() => pending.value.filter(isStatusConflict).length)
 const problems = computed(() => pending.value.filter((edit) => edit.issue))
 const board = computed(() => cards.value.map((card) => {
   const edit = pending.value.find((item) => item.taskId === card.id)
   if (!edit) return card
   // Конфліктна картка показує стан сервера, а не відкладений вибір.
   return edit.issue
-    ? { ...card, locked: true, note: 'Конфлікт' }
+    ? { ...card, locked: true, note: isStatusConflict(edit) ? 'Конфлікт' : 'Недоступна' }
     : { ...card, locked: true, note: 'Очікує', status: edit.status }
 }))
 const columnName = (status) => columns.find((column) => column.status === status)?.name
@@ -90,7 +92,7 @@ onUnmounted(() => {
 <template>
   <div class="secure-page board-page">
     <div class="secure-row board-state">
-      <span role="status">{{ online ? 'Онлайн' : 'Офлайн' }} · У черзі: {{ pending.length }}</span>
+      <span role="status">{{ online ? 'Онлайн' : 'Офлайн' }} · У черзі: {{ pending.length }} · Конфліктів: {{ conflictCount }}</span>
       <button class="secure-button secondary" type="button" :disabled="syncing" @click="sync">Синхронізувати</button>
     </div>
     <p v-if="error" class="secure-error" role="alert">{{ error }}</p>

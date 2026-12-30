@@ -20,7 +20,7 @@ export async function syncBoard(owner, token) {
         decisions.push({ edit })
       } catch (error) {
         if (!issues[error.status]) throw error
-        decisions.push({ edit, issue: issues[error.status] })
+        decisions.push({ edit, issue: issues[error.status], issueStatus: error.status })
       }
     }
     const rows = await api('/tasks', 'GET', undefined, token)
