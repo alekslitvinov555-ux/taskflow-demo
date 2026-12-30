@@ -6,8 +6,7 @@ export const session = {
   clear: () => sessionStorage.removeItem(SESSION_KEY),
 }
 
-export async function api(path, method = 'GET', data) {
-  const token = session.get()
+export async function api(path, method = 'GET', data, token = session.get()) {
   const hasBody = data !== undefined
   let response
   try {
@@ -29,7 +28,8 @@ export async function api(path, method = 'GET', data) {
   if (!response.ok || result === null) {
     const error = new Error(result?.error ?? `Сервер недоступний (${response.status}).`)
     error.status = response.status
-    if (response.status === 401 && !path.startsWith('/auth/login')) {
+    // Відповідь для старого токена не повинна завершувати новий сеанс.
+    if (response.status === 401 && token && token === session.get()) {
       session.clear()
       window.dispatchEvent(new Event('taskflow:unauthorized'))
     }

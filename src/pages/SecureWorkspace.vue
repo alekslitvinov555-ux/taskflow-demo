@@ -1,13 +1,11 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../services/secureApi.js'
-import { useAuthStore } from '../store/auth.js'
 import '../css/secure.css'
 
-const statusNames = { todo: 'Заплановано', in_progress: 'У роботі', done: 'Виконано' }
+const statusNames = { todo: 'Нове', in_progress: 'У роботі', done: 'Виконано' }
 const priorityNames = { low: 'Низький', medium: 'Середній', high: 'Високий' }
 
-const auth = useAuthStore()
 const kind = ref('tasks')
 const tasks = ref([])
 const projects = ref([])
@@ -92,12 +90,6 @@ onMounted(() => run(load))
 
 <template>
   <div class="secure-page">
-    <div class="secure-card secure-row">
-      <span>Ви увійшли як <strong>{{ auth.user.email }}</strong></span>
-      <button class="secure-button secondary" type="button" :disabled="busy" @click="run(() => auth.logout())">
-        Вийти
-      </button>
-    </div>
     <p v-if="error" class="secure-error" role="alert">{{ error }}</p>
 
     <form class="secure-card" @submit.prevent="save">

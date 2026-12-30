@@ -1,6 +1,7 @@
 import { authRoute, currentUser } from './auth.js'
 import { HttpError, json } from './http.js'
 import { resourceRoute } from './resources.js'
+import { changeStatus } from './status.js'
 
 export default {
   async fetch(request, env) {
@@ -14,6 +15,8 @@ export default {
       }
       if (/^\/api\/(tasks|projects)(?:\/|$)/.test(path)) {
         const user = await currentUser(request, env.DB)
+        const taskId = /^\/api\/tasks\/([^/]+)\/status$/.exec(path)?.[1]
+        if (taskId) return await changeStatus(request, env.DB, taskId, user.id)
         return await resourceRoute(request, env.DB, path, user.id)
       }
       return json({ error: 'Маршрут не знайдено.' }, 404)
