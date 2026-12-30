@@ -2,5 +2,13 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "taskflow-api",
   "main": "src/index.js",
-  "compatibility_date": "2025-09-01"
+  "compatibility_date": "2025-09-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "taskflow-db",
+      "database_id": "dfd2bc81-0091-43ee-9ead-3779197590da",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

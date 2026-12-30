@@ -17,7 +17,10 @@ const { projectCount, projectStats } = storeToRefs(projectStore)
 <template>
   <f7-page name="home" class="tf3-page">
     <f7-navbar title="TaskFlow">
-      <f7-nav-right><f7-link href="/about/">Про застосунок</f7-link></f7-nav-right>
+      <f7-nav-right>
+        <f7-link href="/server-data/">D1</f7-link>
+        <f7-link href="/about/">Про застосунок</f7-link>
+      </f7-nav-right>
     </f7-navbar>
     <div class="tf3-container">
       <section class="tf3-hero">
